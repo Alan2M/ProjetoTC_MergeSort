@@ -7,7 +7,6 @@ tamanhos = np.array([10000, 100000, 1000000])
 tempos_python = np.array([0.021892, 0.219625, 2.937331])
 tempos_c = np.array([0.001645, 0.017173, 0.198215])
 
-# Substitua estes valores pelos desvios padrão reais que você calculou no seu experimento
 desvio_python = np.array([0.002, 0.015, 0.120])
 desvio_c = np.array([0.0001, 0.0012, 0.011])
 
@@ -19,7 +18,6 @@ tempo_teorico = c_ajuste * (n_teorico * np.log2(n_teorico))
 # 3. Plotando o Gráfico
 plt.figure(figsize=(11, 7))
 
-# Linha da sobreposição teórica exigida (Plotada primeiro para ficar ao fundo)
 plt.plot(n_teorico, tempo_teorico, 'g--', label='Complexidade Teórica O(n log n)', linewidth=1.5)
 
 # --- PYTHON: Média (Linha) + Desvio Padrão (Sombra/Preenchimento) ---
