@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <math.h>
 
 // Função auxiliar para juntar as duas metades ordenadas
 void merge(int arr[], int l, int m, int r) {
@@ -53,34 +54,32 @@ void mergeSort(int arr[], int l, int r) {
 
 // Funções para gerar os cenários de teste
 void gerarMelhorCaso(int arr[], int n) {
-    // Merge Sort não muda o comportamento drasticamente, mas o "Melhor Caso" teórico é ele já ordenado
     for (int i = 0; i < n; i++) arr[i] = i;
 }
 
 void gerarPiorCaso(int arr[], int n) {
-    // Vetor inversamente ordenado
     for (int i = 0; i < n; i++) arr[i] = n - i;
 }
 
 void gerarCasoMedio(int arr[], int n) {
-    // Vetor com números aleatórios
     for (int i = 0; i < n; i++) arr[i] = rand() % (n * 10);
 }
 
-// Executa o protocolo de 30 rodadas exigido pela metodologia
+// Executa o protocolo de 30 rodadas exigido pela metodologia com estatística
 void rodarBenchmark(int n, const char* nomeCenario, void (*gerarCenario)(int[], int)) {
     double tempoTotal = 0;
     int *arr = (int *)malloc(n * sizeof(int));
     int *copia = (int *)malloc(n * sizeof(int));
+    
+    // Aloca um array para guardar os tempos de cada uma das 30 rodadas
+    double *tempos = (double *)malloc(30 * sizeof(double));
 
     for (int r = 0; r < 30; r++) {
         gerarCenario(arr, n);
         
-        // Copia o vetor para garantir que cada rodada pegue o vetor original desordenado/cenário correto
         for(int i=0; i<n; i++) copia[i] = arr[i];
 
         struct timespec start, end;
-        // Medição de alta precisão
         clock_gettime(CLOCK_MONOTONIC, &start);
         
         mergeSort(copia, 0, n - 1);
@@ -88,21 +87,35 @@ void rodarBenchmark(int n, const char* nomeCenario, void (*gerarCenario)(int[], 
         clock_gettime(CLOCK_MONOTONIC, &end);
 
         double tempoGasto = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) / 1e9;
+        tempos[r] = tempoGasto; // <--- Guarda o tempo desta rodada específica
         tempoTotal += tempoGasto;
     }
 
+    // 1. Calcula a Média
     double media = tempoTotal / 30.0;
-    // Formato ideal para copiar e jogar no Excel / Sheets para montar o gráfico
-    printf("Resultado [%s] -> Media de Tempo: %.6f segundos\n\n", nomeCenario, media);
 
+    // 2. Calcula o Desvio Padrão Amostral
+    double somaQuadradosDif = 0.0;
+    for (int r = 0; r < 30; r++) {
+        somaQuadradosDif += (tempos[r] - media) * (tempos[r] - media);
+    }
+    double variancia = somaQuadradosDif / (30 - 1); // Amostral (N - 1)
+    double desvioPadrao = sqrt(variancia);
+
+    // Print formatado mostrando a Média e o Desvio Padrão lado a lado
+    printf("Resultado [%s]:\n", nomeCenario);
+    printf("  -> Media de Tempo: %.6f segundos\n", media);
+    printf("  -> Desvio Padrao:  %.6f segundos\n\n", desvioPadrao);
+
+    // Libera as memórias alocadas
     free(arr);
     free(copia);
+    free(tempos);
 }
 
 int main() {
-    srand(42); // Seed fixa para reprodutibilidade dos testes aleatórios
+    srand(42); 
 
-    // Definindo tamanhos de entrada (Exemplo: Pequeno=1000, Médio=10000, Grande=100000)
     int tamanhos[] = {10000, 100000, 1000000}; 
     int qtdTamanhos = sizeof(tamanhos) / sizeof(tamanhos[0]);
 

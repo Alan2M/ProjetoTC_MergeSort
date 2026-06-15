@@ -1,50 +1,71 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
-# 1. Dados Reais Coletados (Média de 30 rodadas)
+# 1. ENTRADA DE DADOS REAIS COLETADOS
 tamanhos = np.array([10000, 100000, 1000000])
-
-tempos_python = np.array([0.021892, 0.219625, 2.937331])
-tempos_c = np.array([0.001645, 0.017173, 0.198215])
-
-desvio_python = np.array([0.002, 0.015, 0.120])
-desvio_c = np.array([0.0001, 0.0012, 0.011])
-
-# 2. Criando a Curva Teórica O(n log n) para sobreposição
 n_teorico = np.linspace(10000, 1000000, 500)
-c_ajuste = 2.937331 / (1000000 * np.log2(1000000))
-tempo_teorico = c_ajuste * (n_teorico * np.log2(n_teorico))
 
-# 3. Plotando o Gráfico
-plt.figure(figsize=(11, 7))
+# DADOS DO PYTHON
+python_melhor_media = np.array([0.019241, 0.219683, 2.540487])
+python_medio_media  = np.array([0.022202, 0.254148, 3.154303])
+python_pior_media   = np.array([0.019012, 0.218569, 2.676760])
 
-plt.plot(n_teorico, tempo_teorico, 'g--', label='Complexidade Teórica O(n log n)', linewidth=1.5)
+python_melhor_desvio = np.array([0.002379, 0.004810, 0.034859])
+python_medio_desvio  = np.array([0.002536, 0.005319, 0.101398])
+python_pior_desvio   = np.array([0.001979, 0.004353, 0.181029])
 
-# --- PYTHON: Média (Linha) + Desvio Padrão (Sombra/Preenchimento) ---
-plt.plot(tamanhos, tempos_python, 'ro-', label='Python Real (Média)', linewidth=2)
-plt.fill_between(tamanhos, tempos_python - desvio_python, tempos_python + desvio_python, 
-                 color='red', alpha=0.15, label='Desvio Padrão (Python)')
+# DADOS DO C
+c_melhor_media = np.array([0.001023, 0.011061, 0.113105])
+c_medio_media  = np.array([0.001696, 0.018119, 0.186720])
+c_pior_media   = np.array([0.000988, 0.010641, 0.110980])
 
-# --- C: Média (Linha) + Desvio Padrão (Sombra/Preenchimento) ---
-plt.plot(tamanhos, tempos_c, 'bo-', label='C Real (Média)', linewidth=2)
-plt.fill_between(tamanhos, tempos_c - desvio_c, tempos_c + desvio_c, 
-                 color='blue', alpha=0.15, label='Desvio Padrão (C)')
+c_melhor_desvio = np.array([0.000103, 0.001065, 0.004258])
+c_medio_desvio  = np.array([0.000181, 0.000760, 0.004565])
+c_pior_desvio   = np.array([0.000101, 0.000805, 0.002667])
 
-# Configurações de títulos e eixos (Conforme item 2.3 do projeto)
-plt.title('Merge Sort: Análise de Desempenho Prático vs Complexidade Teórica\n(Caso Médio - 30 Rodadas)', 
-          fontsize=14, fontweight='bold', pad=15)
+# 2. CONFIGURAÇÃO DO PLOT ÚNICO
+plt.figure(figsize=(12, 8))
+
+# --- CURVAS DO PYTHON ---
+plt.plot(tamanhos, python_melhor_media, 'o-', color='darkorange', label='Python: Melhor Caso', linewidth=1.8)
+plt.fill_between(tamanhos, python_melhor_media - python_melhor_desvio, python_melhor_media + python_melhor_desvio, color='darkorange', alpha=0.1)
+
+plt.plot(tamanhos, python_medio_media, 'o-', color='crimson', label='Python: Caso Médio', linewidth=2)
+# ADICIONADO NA LEGENDA:
+plt.fill_between(tamanhos, python_medio_media - python_medio_desvio, python_medio_media + python_medio_desvio, color='crimson', alpha=0.15, label='Desvio Padrão (Python)')
+
+plt.plot(tamanhos, python_pior_media, 'o-', color='brown', label='Python: Pior Caso', linewidth=1.8)
+plt.fill_between(tamanhos, python_pior_media - python_pior_desvio, python_pior_media + python_pior_desvio, color='brown', alpha=0.1)
+
+# --- CURVAS DO C ---
+plt.plot(tamanhos, c_melhor_media, 's-', color='dodgerblue', label='C: Melhor Caso', linewidth=1.8)
+plt.fill_between(tamanhos, c_melhor_media - c_melhor_desvio, c_melhor_media + c_melhor_desvio, color='dodgerblue', alpha=0.1)
+
+plt.plot(tamanhos, c_medio_media, 's-', color='mediumblue', label='C: Caso Médio', linewidth=2)
+plt.fill_between(tamanhos, c_medio_media - c_medio_desvio, c_medio_media + c_medio_desvio, color='mediumblue', alpha=0.15, label='Desvio Padrão (C)')
+
+plt.plot(tamanhos, c_pior_media, 's-', color='navy', label='C: Pior Caso', linewidth=1.8)
+plt.fill_between(tamanhos, c_pior_media - c_pior_desvio, c_pior_media + c_pior_desvio, color='navy', alpha=0.1)
+
+# --- SOBREPOSIÇÃO TEÓRICA O(n log n) ---
+const_py = python_medio_media[-1] / (1000000 * np.log2(1000000))
+plt.plot(n_teorico, const_py * (n_teorico * np.log2(n_teorico)), 'r--', alpha=0.4, label='Teoria Python O(n log n)')
+
+const_c = c_medio_media[-1] / (1000000 * np.log2(1000000))
+plt.plot(n_teorico, const_c * (n_teorico * np.log2(n_teorico)), 'b--', alpha=0.4, label='Teoria C O(n log n)')
+
+# CONFIGURAÇÕES DE LAYOUT
+plt.title('Merge Sort: Comparação Geral de Desempenho (Python vs C)\nTodas as Médias e Desvios Padrão (30 Rodadas)', fontsize=14, fontweight='bold', pad=15)
 plt.xlabel('Tamanho da Entrada (n)', fontsize=12)
 plt.ylabel('Tempo de Execução (segundos)', fontsize=12)
 
-# Escalas logarítmicas mantidas para viabilizar a comparação C vs Python
-plt.xscale('log') 
+plt.xscale('log')
 plt.yscale('log')
 
-# Ajuste fino da grade e legenda
-plt.grid(True, which="both", ls="--", alpha=0.5)
-plt.legend(fontsize=10, loc='upper left')
+plt.grid(True, which="both", ls="--", alpha=0.4)
 
-# Salva o gráfico com alta qualidade
+plt.legend(fontsize=9, loc='upper left', ncol=2)
+
 plt.tight_layout()
-plt.savefig('grafico_merge_sort_com_desvio.png', dpi=300)
+plt.savefig('merge_sort_grafico_unico.png', dpi=300)
 plt.show()

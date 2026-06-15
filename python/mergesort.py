@@ -1,5 +1,6 @@
 import time
 import random
+import math
 
 # Função auxiliar para juntar as duas metades ordenadas
 def merge(arr, l, m, r):
@@ -48,20 +49,17 @@ def merge_sort(arr, l, r):
 
 # Funções para gerar os cenários de teste
 def gerar_melhor_caso(n):
-    # Vetor já ordenado
     return list(range(n))
 
 def gerar_pior_caso(n):
-    # Vetor inversamente ordenado
     return list(range(n, 0, -1))
 
 def gerar_caso_medio(n):
-    # Vetor com números aleatórios
     return [random.randint(0, n * 10) for _ in range(n)]
 
-# Executa o protocolo de 30 rodadas exigido pela metodologia
+# Executa o protocolo de 30 rodadas calculando a estatística completa
 def rodar_benchmark(n, nome_cenario, funcao_geradora):
-    tempo_total = 0
+    tempos = []  # <--- MUDANÇA: Lista para guardar o tempo de cada uma das 30 rodadas
     
     for r in range(30):
         # Gera o cenário base
@@ -71,23 +69,30 @@ def rodar_benchmark(n, nome_cenario, funcao_geradora):
         
         # Medição de alta precisão
         start = time.perf_counter()
-        
         merge_sort(copia, 0, n - 1)
-        
         end = time.perf_counter()
         
         tempo_gasto = end - start
-        tempo_total += tempo_gasto
+        tempos.append(tempo_gasto)  # <--- Guarda o tempo desta rodada específica
 
-    media = tempo_total / 30.0
+    # --- CÁLCULOS ESTATÍSTICOS ---
+    # 1. Média Aritmética
+    media = sum(tempos) / 30.0
 
-    print(f"Resultado [{nome_cenario}] -> Media de Tempo: {media:.6f} segundos\n")
+    # 2. Desvio Padrão
+    # Soma dos quadrados da diferença entre cada tempo e a média
+    soma_quadrados_dif = sum((t - media) ** 2 for t in tempos)
+    # Divide por N (populacional) ou N-1 (amostral). Na computação usamos a amostral (30 - 1)
+    variancia = soma_quadrados_dif / (30 - 1)
+    desvio_padrao = math.sqrt(variancia)
+
+    print(f"Resultado [{nome_cenario}]:")
+    print(f"  -> Media de Tempo: {media:.6f} segundos")
+    print(f"  -> Desvio Padrao:  {desvio_padrao:.6f} segundos\n")
 
 if __name__ == "__main__":
-    # Seed fixa para garantir que os números aleatórios do caso médio sejam reprodutíveis
     random.seed(42)
 
-    # tamanhos da entrada para os testes, conforme exigido pelo projeto
     tamanhos = [10000, 100000, 1000000]
 
     for n in tamanhos:
