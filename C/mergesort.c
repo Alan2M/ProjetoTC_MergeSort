@@ -80,7 +80,7 @@ void rodarBenchmark(int n, const char* nomeCenario, void (*gerarCenario)(int[], 
         for(int i=0; i<n; i++) copia[i] = arr[i];
 
         struct timespec start, end;
-        // Medição de alta precisão (equivalente ao perf_counter do Python)
+        // Medição de alta precisão
         clock_gettime(CLOCK_MONOTONIC, &start);
         
         mergeSort(copia, 0, n - 1);
