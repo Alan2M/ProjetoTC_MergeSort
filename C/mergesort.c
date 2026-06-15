@@ -103,7 +103,6 @@ int main() {
     srand(42); // Seed fixa para reprodutibilidade dos testes aleatórios
 
     // Definindo tamanhos de entrada (Exemplo: Pequeno=1000, Médio=10000, Grande=100000)
-    // Ajuste esses números conforme o que vocês definiram no grupo!
     int tamanhos[] = {10000, 100000, 1000000}; 
     int qtdTamanhos = sizeof(tamanhos) / sizeof(tamanhos[0]);
 

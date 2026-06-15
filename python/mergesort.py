@@ -69,7 +69,7 @@ def rodar_benchmark(n, nome_cenario, funcao_geradora):
         # Cria uma cópia idêntica para não afetar as próximas rodadas
         copia = list(arr_original)
         
-        # Medição de alta precisão (equivalente ao clock_gettime em C)
+        # Medição de alta precisão
         start = time.perf_counter()
         
         merge_sort(copia, 0, n - 1)
@@ -80,14 +80,14 @@ def rodar_benchmark(n, nome_cenario, funcao_geradora):
         tempo_total += tempo_gasto
 
     media = tempo_total / 30.0
-    # Print idêntico ao do C para facilitar a coleta de dados
+
     print(f"Resultado [{nome_cenario}] -> Media de Tempo: {media:.6f} segundos\n")
 
 if __name__ == "__main__":
     # Seed fixa para garantir que os números aleatórios do caso médio sejam reprodutíveis
     random.seed(42)
 
-    # Mesmos tamanhos utilizados no arquivo em C
+    # tamanhos da entrada para os testes, conforme exigido pelo projeto
     tamanhos = [10000, 100000, 1000000]
 
     for n in tamanhos:
